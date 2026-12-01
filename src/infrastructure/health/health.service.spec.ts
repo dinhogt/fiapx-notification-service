@@ -21,6 +21,7 @@ const env: NotificationEnv = {
   EMAIL_PROVIDER: 'smtp',
   EMAIL_FROM: 'noreply@example.com',
   SMTP_HOST: 'localhost',
+  SMTP_PORT: 1025,
 };
 
 describe('HealthService', () => {

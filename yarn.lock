@@ -3186,6 +3186,15 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@types/nodemailer@npm:^8.0.2":
+  version: 8.0.2
+  resolution: "@types/nodemailer@npm:8.0.2"
+  dependencies:
+    "@types/node": "npm:*"
+  checksum: 10c0/1ad3f83ac130cf9af65ce9eb7985b08b27b4723316c2be621522effc31c63d7d2d76880815490499fbe8b1aff3da889d24b54b3db892526d1166b12702404ff0
+  languageName: node
+  linkType: hard
+
 "@types/oracledb@npm:6.5.2":
   version: 6.5.2
   resolution: "@types/oracledb@npm:6.5.2"
@@ -5157,12 +5166,14 @@ __metadata:
     "@types/express": "npm:^5.0.3"
     "@types/jest": "npm:^29.5.14"
     "@types/node": "npm:^22.19.0"
+    "@types/nodemailer": "npm:^8.0.2"
     dependency-cruiser: "npm:^16.10.4"
     eslint: "npm:^9.39.1"
     eslint-config-prettier: "npm:^10.1.8"
     helmet: "npm:^8.1.0"
     jest: "npm:^29.7.0"
     nestjs-pino: "npm:^4.4.0"
+    nodemailer: "npm:^10.6.2"
     pino: "npm:^9.9.0"
     pino-http: "npm:^10.5.0"
     prettier: "npm:^3.6.2"
@@ -6949,6 +6960,13 @@ __metadata:
   version: 2.0.65
   resolution: "node-releases@npm:2.0.65"
   checksum: 10c0/80a1f49172b1ac7abee612e4ff4fd707763478a8ea0ffb38f428a925622b6bfe320a1103b30d76ae37df3a2544ada7a63c74ca578b19cc332298960bf4c826c4
+  languageName: node
+  linkType: hard
+
+"nodemailer@npm:^10.6.2":
+  version: 10.6.2
+  resolution: "nodemailer@npm:10.6.2"
+  checksum: 10c0/10fa68112e6095e76da2591c46ee9af0011004cdd992502d4d31033973709a1049146c4257306911aafbbada52c91540c415d5cce191a8f5ebee028d6a88087d
   languageName: node
   linkType: hard
 

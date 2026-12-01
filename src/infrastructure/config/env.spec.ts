@@ -18,6 +18,8 @@ const validEnv: NodeJS.ProcessEnv = {
   EMAIL_PROVIDER: 'smtp',
   EMAIL_FROM: 'noreply@example.com',
   SMTP_HOST: 'localhost',
+  SMTP_PORT: '1025',
+  MAILPIT_API_URL: 'http://localhost:8025',
 };
 
 describe('loadEnv', () => {

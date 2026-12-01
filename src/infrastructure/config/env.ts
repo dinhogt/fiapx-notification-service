@@ -26,6 +26,8 @@ export const notificationEnvSchema = z.object({
   EMAIL_PROVIDER: z.enum(['ses', 'smtp']).default('smtp'),
   EMAIL_FROM: z.string().email(),
   SMTP_HOST: z.string().min(1).optional(),
+  SMTP_PORT: z.coerce.number().int().positive().default(1025),
+  MAILPIT_API_URL: z.string().url().optional(),
 });
 
 export type NotificationEnv = z.infer<typeof notificationEnvSchema>;
