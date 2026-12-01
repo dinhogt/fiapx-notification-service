@@ -25,6 +25,7 @@
     "prisma:migrate:deploy": "prisma migrate deploy"
   },
   "dependencies": {
+    "@aws-sdk/client-ses": "^3.901.0",
     "@aws-sdk/client-sqs": "^3.901.0",
     "@dinhogt/fiapx-contracts": "workspace:*",
     "@nestjs/common": "^11.1.6",

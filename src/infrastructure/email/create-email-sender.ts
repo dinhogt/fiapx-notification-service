@@ -1,5 +1,6 @@
 import type { EmailSender } from '../../domain/ports/email-sender';
 import type { NotificationEnv } from '../config/env';
+import { SesEmailSender } from './ses-email-sender';
 import { SmtpEmailSender } from './smtp-email-sender';
 
 export function createEmailSender(env: NotificationEnv): EmailSender {
@@ -9,10 +10,12 @@ export function createEmailSender(env: NotificationEnv): EmailSender {
     }
     return new SmtpEmailSender(env.EMAIL_FROM, env.SMTP_HOST, env.SMTP_PORT);
   }
-  // SES adapter is delivered in F5.4; keep fail-fast wiring for homolog.
-  return {
-    send(): Promise<never> {
-      return Promise.reject(new Error('EMAIL_PROVIDER=ses requires the SES adapter (F5.4)'));
-    },
-  };
+
+  return new SesEmailSender({
+    from: env.EMAIL_FROM,
+    region: env.AWS_REGION,
+    endpoint: env.AWS_ENDPOINT,
+    accessKeyId: env.AWS_ACCESS_KEY_ID,
+    secretAccessKey: env.AWS_SECRET_ACCESS_KEY,
+  });
 }
