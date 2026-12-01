@@ -38,6 +38,7 @@ jobs:
         with: { node-version: 22 }
       # - run: sudo apt-get update && sudo apt-get install -y ffmpeg   # SOMENTE no worker (E-06)
       - run: corepack enable && yarn install --immutable
+      - run: yarn workspace @dinhogt/fiapx-contracts build
       - run: yarn lint && yarn format:check && yarn depcruise
       - run: yarn test:cov # unit + integration (Testcontainers), gate de 80%
       - run: yarn build
@@ -55,7 +56,7 @@ jobs:
         run: |
           echo "$NPM_TOKEN" > /tmp/npm_token
           docker buildx build --secret id=npm_token,src=/tmp/npm_token -t $SERVICE:${{ github.sha }} --load .
-      - uses: aquasecurity/trivy-action@915b19bbe73b92a6cf82a1bc12b087c9a19a5fe2 # v0.28.0
+      - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           image-ref: ${{ env.SERVICE }}:${{ github.sha }}
           severity: CRITICAL,HIGH

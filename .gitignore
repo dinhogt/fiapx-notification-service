@@ -17,3 +17,4 @@ tfplan*
 .yarn/*
 !.yarn/releases
 !.yarn/plugins
+**/test/helpers/.integration-runtime.json

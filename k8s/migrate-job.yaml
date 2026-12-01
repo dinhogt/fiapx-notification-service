@@ -1,0 +1,18 @@
+# Job de migração Prisma do notification-service (ADR-007).
+apiVersion: batch/v1
+kind: Job
+metadata: { name: migrate-notification-service, namespace: fiapx }
+spec:
+  backoffLimit: 1
+  ttlSecondsAfterFinished: 600
+  template:
+    spec:
+      restartPolicy: Never
+      nodeSelector: { eks.amazonaws.com/nodegroup: apps }
+      securityContext: { runAsNonRoot: true, runAsUser: 10001 }
+      containers:
+        - name: migrate
+          image: __IMAGE__
+          command: ['npx', 'prisma', 'migrate', 'deploy']
+          envFrom: [{ secretRef: { name: notification-service-env } }]
+          securityContext: { allowPrivilegeEscalation: false, capabilities: { drop: [ALL] } }

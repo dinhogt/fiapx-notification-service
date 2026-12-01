@@ -1,20 +1,15 @@
 import { randomUUID } from 'node:crypto';
 import { PrismaClient } from '@prisma/client';
+import {
+  ensureNotificationIntegrationInfra,
+  type NotificationIntegrationInfra,
+} from '../../../test/helpers/integration-infra';
 import { NotifyVideoFailedUseCase } from '../../application/notify-video-failed.use-case';
 import { UpsertUserContactUseCase } from '../../application/upsert-user-contact.use-case';
 import { SmtpEmailSender } from '../email/smtp-email-sender';
 import { PrismaNotificationRepository } from './prisma-notification.repository';
 import { PrismaUserContactRepository } from './prisma-user-contact.repository';
 import { PrismaService } from './prisma.service';
-
-const databaseUrl =
-  process.env.DATABASE_URL ??
-  'postgresql://notification_svc:change-me@localhost:5432/fiapx?schema=notification&connection_limit=3&sslmode=disable';
-
-const smtpHost = process.env.SMTP_HOST ?? 'localhost';
-const smtpPort = Number(process.env.SMTP_PORT ?? '1025');
-const mailpitApi = process.env.MAILPIT_API_URL ?? 'http://localhost:8025';
-const emailFrom = process.env.EMAIL_FROM ?? 'noreply@example.com';
 
 function failedEnvelope(input: {
   messageId: string;
@@ -62,8 +57,8 @@ function registeredEnvelope(input: { messageId: string; userId: string; email: s
   };
 }
 
-async function mailpitMessageCount(): Promise<number> {
-  const response = await fetch(`${mailpitApi}/api/v1/messages`);
+async function mailpitMessageCount(apiUrl: string): Promise<number> {
+  const response = await fetch(`${apiUrl}/api/v1/messages`);
   if (!response.ok) {
     throw new Error(`Mailpit API ${response.status}`);
   }
@@ -74,32 +69,39 @@ async function mailpitMessageCount(): Promise<number> {
   return Array.isArray(body.messages) ? body.messages.length : 0;
 }
 
-async function clearMailpit(): Promise<void> {
-  await fetch(`${mailpitApi}/api/v1/messages`, { method: 'DELETE' });
+async function clearMailpit(apiUrl: string): Promise<void> {
+  await fetch(`${apiUrl}/api/v1/messages`, { method: 'DELETE' });
 }
 
 describe('NotifyVideoFailedUseCase (integration AC-60/AC-61)', () => {
-  const prisma = new PrismaClient({ datasources: { db: { url: databaseUrl } } });
-  const contacts = new PrismaUserContactRepository(prisma as unknown as PrismaService);
-  const notifications = new PrismaNotificationRepository(prisma as unknown as PrismaService);
-  const upsertContact = new UpsertUserContactUseCase(contacts);
-  const emailSender = new SmtpEmailSender(emailFrom, smtpHost, smtpPort);
-  const notify = new NotifyVideoFailedUseCase(contacts, notifications, emailSender);
+  let infra: NotificationIntegrationInfra;
+  let prisma: PrismaClient;
+  let contacts: PrismaUserContactRepository;
+  let notifications: PrismaNotificationRepository;
+  let upsertContact: UpsertUserContactUseCase;
+  let notify: NotifyVideoFailedUseCase;
 
   beforeAll(async () => {
+    infra = await ensureNotificationIntegrationInfra();
+    prisma = new PrismaClient({ datasources: { db: { url: infra.databaseUrl } } });
     await prisma.$connect();
-    await clearMailpit();
-  });
+    contacts = new PrismaUserContactRepository(prisma as unknown as PrismaService);
+    notifications = new PrismaNotificationRepository(prisma as unknown as PrismaService);
+    upsertContact = new UpsertUserContactUseCase(contacts);
+    const emailSender = new SmtpEmailSender(infra.emailFrom, infra.smtpHost, infra.smtpPort);
+    notify = new NotifyVideoFailedUseCase(contacts, notifications, emailSender);
+    await clearMailpit(infra.mailpitApiUrl);
+  }, 120_000);
 
   afterAll(async () => {
-    await prisma.$disconnect();
+    await prisma?.$disconnect();
   });
 
   beforeEach(async () => {
     await prisma.notification.deleteMany();
     await prisma.inbox.deleteMany();
     await prisma.userContact.deleteMany();
-    await clearMailpit();
+    await clearMailpit(infra.mailpitApiUrl);
   });
 
   it('sends one e-mail to Mailpit and records audit (AC-60)', async () => {
@@ -121,7 +123,7 @@ describe('NotifyVideoFailedUseCase (integration AC-60/AC-61)', () => {
       ),
     ).resolves.toBe('applied');
 
-    await expect(mailpitMessageCount()).resolves.toBe(1);
+    await expect(mailpitMessageCount(infra.mailpitApiUrl)).resolves.toBe(1);
     await expect(prisma.notification.count()).resolves.toBe(1);
     const row = await prisma.notification.findFirst();
     expect(row).toMatchObject({
@@ -150,7 +152,7 @@ describe('NotifyVideoFailedUseCase (integration AC-60/AC-61)', () => {
     await expect(notify.execute(envelope)).resolves.toBe('applied');
     await expect(notify.execute(envelope)).resolves.toBe('duplicate');
 
-    await expect(mailpitMessageCount()).resolves.toBe(1);
+    await expect(mailpitMessageCount(infra.mailpitApiUrl)).resolves.toBe(1);
     await expect(prisma.notification.count()).resolves.toBe(1);
   });
 });

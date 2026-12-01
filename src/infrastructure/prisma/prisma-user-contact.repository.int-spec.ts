@@ -1,12 +1,9 @@
 import { randomUUID } from 'node:crypto';
 import { PrismaClient } from '@prisma/client';
+import { ensureNotificationIntegrationInfra } from '../../../test/helpers/integration-infra';
 import { UpsertUserContactUseCase } from '../../application/upsert-user-contact.use-case';
 import { PrismaUserContactRepository } from './prisma-user-contact.repository';
 import { PrismaService } from './prisma.service';
-
-const databaseUrl =
-  process.env.DATABASE_URL ??
-  'postgresql://notification_svc:change-me@localhost:5432/fiapx?schema=notification&connection_limit=3&sslmode=disable';
 
 function registeredEnvelope(input: {
   messageId: string;
@@ -33,16 +30,20 @@ function registeredEnvelope(input: {
 }
 
 describe('PrismaUserContactRepository (integration)', () => {
-  const prisma = new PrismaClient({ datasources: { db: { url: databaseUrl } } });
-  const repo = new PrismaUserContactRepository(prisma as unknown as PrismaService);
-  const useCase = new UpsertUserContactUseCase(repo);
+  let prisma: PrismaClient;
+  let repo: PrismaUserContactRepository;
+  let useCase: UpsertUserContactUseCase;
 
   beforeAll(async () => {
+    const infra = await ensureNotificationIntegrationInfra();
+    prisma = new PrismaClient({ datasources: { db: { url: infra.databaseUrl } } });
     await prisma.$connect();
-  });
+    repo = new PrismaUserContactRepository(prisma as unknown as PrismaService);
+    useCase = new UpsertUserContactUseCase(repo);
+  }, 120_000);
 
   afterAll(async () => {
-    await prisma.$disconnect();
+    await prisma?.$disconnect();
   });
 
   beforeEach(async () => {
