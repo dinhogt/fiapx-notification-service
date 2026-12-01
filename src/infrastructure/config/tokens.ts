@@ -1,1 +1,2 @@
 export const APP_ENV_CONFIG = Symbol('APP_ENV_CONFIG');
+export const USER_CONTACT_REPOSITORY = Symbol('USER_CONTACT_REPOSITORY');

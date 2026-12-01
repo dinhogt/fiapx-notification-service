@@ -7,8 +7,11 @@
   "engines": {
     "node": ">=22"
   },
+  "workspaces": [
+    "packages/*"
+  ],
   "scripts": {
-    "build": "nest build",
+    "build": "yarn workspace @dinhogt/fiapx-contracts build && nest build",
     "start": "node dist/main.js",
     "lint": "eslint .",
     "format": "prettier --write .",
@@ -16,12 +19,14 @@
     "depcruise": "depcruise src --config .dependency-cruiser.cjs",
     "test": "jest",
     "test:cov": "jest --coverage",
+    "test:int": "jest --runInBand --testRegex='.*\\.int-spec\\.ts$' --forceExit",
     "prisma": "prisma",
     "prisma:generate": "prisma generate",
     "prisma:migrate:deploy": "prisma migrate deploy"
   },
   "dependencies": {
     "@aws-sdk/client-sqs": "^3.901.0",
+    "@dinhogt/fiapx-contracts": "workspace:*",
     "@nestjs/common": "^11.1.6",
     "@nestjs/core": "^11.1.6",
     "@nestjs/platform-express": "^11.1.6",

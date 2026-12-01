@@ -722,6 +722,19 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@dinhogt/fiapx-contracts@workspace:*, @dinhogt/fiapx-contracts@workspace:packages/contracts":
+  version: 0.0.0-use.local
+  resolution: "@dinhogt/fiapx-contracts@workspace:packages/contracts"
+  dependencies:
+    "@types/jest": "npm:^29.5.14"
+    "@types/node": "npm:^22.19.0"
+    jest: "npm:^29.7.0"
+    ts-jest: "npm:^29.4.5"
+    typescript: "npm:^5.9.3"
+    zod: "npm:^4.6.7"
+  languageName: unknown
+  linkType: soft
+
 "@eslint-community/eslint-utils@npm:^4.8.0, @eslint-community/eslint-utils@npm:^4.9.1":
   version: 4.10.1
   resolution: "@eslint-community/eslint-utils@npm:4.10.1"
@@ -5126,6 +5139,7 @@ __metadata:
   resolution: "fiapx-notification-service@workspace:."
   dependencies:
     "@aws-sdk/client-sqs": "npm:^3.901.0"
+    "@dinhogt/fiapx-contracts": "workspace:*"
     "@eslint/js": "npm:^9.39.1"
     "@nestjs/cli": "npm:^11.0.10"
     "@nestjs/common": "npm:^11.1.6"
@@ -8868,5 +8882,12 @@ __metadata:
   version: 3.25.76
   resolution: "zod@npm:3.25.76"
   checksum: 10c0/5718ec35e3c40b600316c5b4c5e4976f7fee68151bc8f8d90ec18a469be9571f072e1bbaace10f1e85cf8892ea12d90821b200e980ab46916a6166a4260a983c
+  languageName: node
+  linkType: hard
+
+"zod@npm:^4.6.7":
+  version: 4.6.7
+  resolution: "zod@npm:4.6.7"
+  checksum: 10c0/4ce2eb14034317b7254e347ca37b5ad591cf8333147030cf05b9b5d31692d45073f7f2747aa50cf8c6b29012194d2b22978cecc89969cf34a0d18e89d0ee7d7b
   languageName: node
   linkType: hard
