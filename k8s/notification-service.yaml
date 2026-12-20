@@ -1,4 +1,5 @@
-# notification-service (ADR-009, B10, ADR-012). Sem rota pública; só health/métricas.
+# notification-service (ADR-009, ADR-012): consumidor SQS sem rota publica; Service ClusterIP so
+# para health/metricas. HPA 1-2 por CPU. Placeholders renderizados pelo CD: __IMAGE__, __IRSA_ARN__.
 apiVersion: v1
 kind: ServiceAccount
 metadata:
@@ -10,7 +11,7 @@ apiVersion: apps/v1
 kind: Deployment
 metadata: { name: notification-service, namespace: fiapx, labels: { app: notification-service } }
 spec:
-  replicas: 2
+  replicas: 1
   selector: { matchLabels: { app: notification-service } }
   template:
     metadata:
@@ -32,11 +33,11 @@ spec:
           image: __IMAGE__
           ports: [{ containerPort: 3000 }]
           envFrom:
-            - configMapRef: { name: notification-service-config }
+            - configMapRef: { name: notification-service-config, optional: true }
             - secretRef: { name: notification-service-env }
           resources:
-            requests: { cpu: 250m, memory: 384Mi }
-            limits: { cpu: 500m, memory: 768Mi }
+            requests: { cpu: 100m, memory: 256Mi }
+            limits: { cpu: 250m, memory: 512Mi }
           readinessProbe: { httpGet: { path: /health/ready, port: 3000 }, periodSeconds: 10 }
           livenessProbe:
             {
@@ -66,8 +67,8 @@ kind: HorizontalPodAutoscaler
 metadata: { name: notification-service, namespace: fiapx }
 spec:
   scaleTargetRef: { apiVersion: apps/v1, kind: Deployment, name: notification-service }
-  minReplicas: 2
-  maxReplicas: 5
+  minReplicas: 1
+  maxReplicas: 2
   metrics:
     [
       {
@@ -79,4 +80,4 @@ spec:
 apiVersion: policy/v1
 kind: PodDisruptionBudget
 metadata: { name: notification-service, namespace: fiapx }
-spec: { minAvailable: 1, selector: { matchLabels: { app: notification-service } } }
+spec: { maxUnavailable: 1, selector: { matchLabels: { app: notification-service } } }
